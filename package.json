@@ -1,0 +1,18 @@
+{
+  "name": "webhook-hub",
+  "version": "0.1.0",
+  "description": "Hub de webhooks: recebe eventos assinados, deduplica e entrega a varios destinos com retentativas.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "start": "node src/index.ts",
+    "demo": "node scripts/demo.ts",
+    "test": "node --test \"test/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}
