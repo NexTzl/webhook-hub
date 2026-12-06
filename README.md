@@ -19,7 +19,7 @@ Requer Node.js 24 ou mais novo (executa TypeScript diretamente).
 
 ```bash
 npm install            # só para typecheck (typescript e @types/node)
-npm test               # 16 testes com o runner nativo do Node
+npm test               # 17 testes com o runner nativo do Node
 npm run demo           # demonstração: destino falha uma vez e depois recebe
 ADMIN_TOKEN=troque-me npm start
 ```

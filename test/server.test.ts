@@ -79,6 +79,13 @@ test("cadastra origem e destino, e valida entradas", async () => {
   assert.equal(ok.status, 201);
 });
 
+test("corpo grande demais recebe 413 (e nao uma conexao derrubada)", async () => {
+  const res = await fetch(`${base}/hooks/pedidos`, { method: "POST", body: "x".repeat(3_000_000) });
+  assert.equal(res.status, 413);
+  const admin = await fetch(`${base}/sources`, { method: "POST", headers: ADMIN, body: "x".repeat(3_000_000) });
+  assert.equal(admin.status, 413);
+});
+
 test("replay de evento inexistente retorna 404", async () => {
   const res = await fetch(`${base}/events/nao-existe/replay`, { method: "POST", headers: ADMIN });
   assert.equal(res.status, 404);

@@ -5,6 +5,8 @@ import { verify } from "./signature.ts";
 import type { Store } from "./store.ts";
 
 const MAX_BODY_BYTES = 1_000_000;
+/** Acima do limite o corpo e descartado sem guardar; acima deste teto a conexao e cortada. */
+const MAX_DISCARD_BYTES = 10 * MAX_BODY_BYTES;
 
 export interface ServerOptions {
   adminToken: string;
@@ -30,9 +32,16 @@ async function readBody(req: IncomingMessage): Promise<string> {
   let size = 0;
   for await (const chunk of req) {
     size += (chunk as Buffer).length;
-    if (size > MAX_BODY_BYTES) throw new HttpError(413, "corpo grande demais");
-    chunks.push(chunk as Buffer);
+    // Responder 413 no meio do envio derruba a conexao do cliente (ECONNRESET) e
+    // contamina a proxima requisicao numa conexao reutilizada. Por isso o excesso
+    // e lido e descartado, ate um teto.
+    if (size > MAX_DISCARD_BYTES) {
+      req.destroy();
+      throw new HttpError(413, "corpo grande demais");
+    }
+    if (size <= MAX_BODY_BYTES) chunks.push(chunk as Buffer);
   }
+  if (size > MAX_BODY_BYTES) throw new HttpError(413, "corpo grande demais");
   return Buffer.concat(chunks).toString("utf8");
 }
 
